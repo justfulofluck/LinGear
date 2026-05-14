@@ -1,35 +1,65 @@
-# Prerequisites
-*.d
+```bash
+# Environment
+.env
+.env.local
+*.env.*
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Logs and temp files
+*.log
+*.tmp
+*.swp
 
-# Precompiled Headers
-*.gch
-*.pch
+# Editors
+.vscode/
+.idea/
 
-# Compiled Dynamic libraries
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
 *.so
-*.dylib
-*.dll
+.coverage
+coverage/
+htmlcov/
 
-# Fortran module files
-*.mod
-*.smod
+# Build artifacts
+dist/
+build/
+*.egg-info/
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+# Dependencies
+.venv/
+venv/
+.env/
+node_modules/
 
-# Executables
-*.exe
-*.out
-*.app
+# OS generated files
+.DS_Store
+Thumbs.db
 
-todo.txt
-LICENSE
+# Compression archives
+*.zip
+*.gz
+*.tar
+*.tgz
+*.bz2
+*.xz
+*.7z
+*.rar
+*.zst
+*.lz4
+*.lzh
+*.cab
+*.arj
+*.rpm
+*.deb
+*.Z
+*.lz
+*.lzo
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.tar.zst
+```

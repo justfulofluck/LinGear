@@ -19,11 +19,132 @@ INSTALL_DIR="/opt/kiosk"
 CONFIG_DIR="/etc/kiosk"
 USER_NAME="$(whoami)"
 
-# Prompt for credentials
-read -rp "Enter the kiosk application username: " APP_USER
-read -rsp "Enter the kiosk application password: " APP_PASS
-echo ""
-read -rp "Enter the kiosk application name: " APP_NAME
+# Input validation functions (import from pre-install.sh or define here)
+validate_username() {
+    local username="$1"
+    if [[ -z "$username" ]]; then
+        echo "Error: Username cannot be empty" >&2
+        return 1
+    fi
+    if [[ ! "$username" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]]; then
+        echo "Error: Username must start with a letter or underscore, and contain only letters, numbers, underscores, or hyphens" >&2
+        return 1
+    fi
+    if [[ ${#username} -lt 3 || ${#username} -gt 32 ]]; then
+        echo "Error: Username must be between 3 and 32 characters" >&2
+        return 1
+    fi
+    return 0
+}
+
+validate_app_name() {
+    local appname="$1"
+    if [[ -z "$appname" ]]; then
+        echo "Error: Application name cannot be empty" >&2
+        return 1
+    fi
+    if [[ ! "$appname" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+        echo "Error: Application name can only contain letters, numbers, underscores, and hyphens" >&2
+        return 1
+    fi
+    if [[ ${#appname} -lt 1 || ${#appname} -gt 64 ]]; then
+        echo "Error: Application name must be between 1 and 64 characters" >&2
+        return 1
+    fi
+    return 0
+}
+
+validate_password() {
+    local password="$1"
+    if [[ -z "$password" ]]; then
+        echo "Error: Password cannot be empty" >&2
+        return 1
+    fi
+    if [[ ${#password} -lt 4 ]]; then
+        echo "Error: Password must be at least 4 characters long" >&2
+        return 1
+    fi
+    return 0
+}
+
+# Prompt for credentials with validation
+get_credentials() {
+    local max_attempts=5
+    local attempt=1
+    
+    while [ $attempt -le $max_attempts ]; do
+        read -rp "Enter the kiosk application username (3-32 chars, letters/numbers/underscore/hyphen): " APP_USER
+        
+        if validate_username "$APP_USER"; then
+            break
+        else
+            ((attempt++))
+            if [ $attempt -le $max_attempts ]; then
+                echo "Attempt $((attempt-1)) of $max_attempts. Please try again."
+            fi
+        fi
+    done
+    
+    if [ $attempt -gt $max_attempts ]; then
+        log_error "Maximum username entry attempts reached. Exiting."
+        exit 1
+    fi
+    
+    attempt=1
+    while [ $attempt -le $max_attempts ]; do
+        read -rsp "Enter the kiosk application password (min 4 characters): " APP_PASS
+        echo ""
+        
+        if validate_password "$APP_PASS"; then
+            # Confirm password
+            read -rsp "Confirm password: " APP_PASS_CONFIRM
+            echo ""
+            
+            if [[ "$APP_PASS" == "$APP_PASS_CONFIRM" ]]; then
+                break
+            else
+                log_error "Passwords do not match. Please try again."
+                ((attempt++))
+                if [ $attempt -le $max_attempts ]; then
+                    echo "Attempt $((attempt-1)) of $max_attempts. Please try again."
+                fi
+                continue
+            fi
+        else
+            ((attempt++))
+            if [ $attempt -le $max_attempts ]; then
+                echo "Attempt $((attempt-1)) of $max_attempts. Please try again."
+            fi
+        fi
+    done
+    
+    if [ $attempt -gt $max_attempts ]; then
+        log_error "Maximum password entry attempts reached. Exiting."
+        exit 1
+    fi
+    
+    attempt=1
+    while [ $attempt -le $max_attempts ]; do
+        read -rp "Enter the kiosk application name (1-64 chars, letters/numbers/underscore/hyphen): " APP_NAME
+        
+        if validate_app_name "$APP_NAME"; then
+            break
+        else
+            ((attempt++))
+            if [ $attempt -le $max_attempts ]; then
+                echo "Attempt $((attempt-1)) of $max_attempts. Please try again."
+            fi
+        fi
+    done
+    
+    if [ $attempt -gt $max_attempts ]; then
+        log_error "Maximum application name entry attempts reached. Exiting."
+        exit 1
+    fi
+}
+
+# Get validated credentials
+get_credentials
 
 # Save credentials
 sudo mkdir -p "$CONFIG_DIR"
